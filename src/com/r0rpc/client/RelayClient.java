@@ -16,6 +16,7 @@ import java.lang.reflect.Modifier;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -178,6 +179,7 @@ public class RelayClient {
         body.put("clientId", clientId);
         body.put("group", group);
         body.put("platform", platform);
+        body.put("actions", new JSONArray(relayHandlers.keySet()));
         body.put("maxInFlight", maxInFlight);
 
         JSONObject response = postJson("/api/client/login", null, body);
@@ -750,7 +752,11 @@ public class RelayClient {
     }
 
     private static void sleepQuietly(long millis) {
-        try { Thread.sleep(millis); } catch (InterruptedException ignore) { Thread.currentThread().interrupt(); }
+        try {
+            TimeUnit.MILLISECONDS.sleep(millis);
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private static void closeQuietly(SimpleWebSocket socket) {
